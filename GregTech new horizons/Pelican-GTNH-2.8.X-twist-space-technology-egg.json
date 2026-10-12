@@ -2,13 +2,13 @@
     "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL",
     "meta": {
         "version": "PLCN_v3",
-        "update_url": null
+        "update_url": "https://raw.githubusercontent.com/Loordi/Pelican-panel-eggs/main/GregTech%20new%20horizons/Pelican-GTNH-twist-space-technology-egg.json"
     },
-    "exported_at": "2026-05-21T12:06:26+00:00",
-    "name": "Gregtech New Horizons 2.8.X + Twist Space Technology",
+    "exported_at": "2026-10-12T09:12:21+00:00",
+    "name": "GregTech: New Horizons + Twist Space Technology",
     "author": "looordi@orkenstein.com",
     "uuid": "b04ec56e-cb5d-432a-a1e1-4f9bf9d8da46",
-    "description": "GTNH egg for GTNH 2.8.4 (Java 17–25) with Twist Space Technology 0.7.16 enabled.\nComes with an update script that handles GTNH updates and TST download during reinstall.\nSet 'Update Twist Space Technology' to 1 only when updating TST so the required config/lang files are reset.\nMake sure to back up before reinstalling!\n\nMore info:\nhttps://wiki.gtnewhorizons.com/wiki/Server_Setup#Server_Update\n\nhttps://www.gtnewhorizons.com/downloads/",
+    "description": "Universal Pelican GTNH egg with Twist Space Technology. Supports stable, beta, release-candidate and daily modern-Java GTNH packs.\r\n\r\nTST_VERSION is required: enter a compatible release tag or latest. TST is installed on every reinstall. If the installed TST jar version changes, config/lang files are archived in .gtnh-tst-backups and reset automatically; otherwise they are preserved. No TST_UPDATE toggle is needed.\r\n\r\nAlways create a full server backup before reinstalling. Custom mods and other modpack configuration are replaced.\r\n\r\nTST releases: https://github.com/Nxer/Twist-Space-Technology-Mod/releases\r\nCompatibility: https://github.com/Nxer/Twist-Space-Technology-Mod#downloads--requirements",
     "icon": null,
     "tags": [
         "minecraft"
@@ -18,12 +18,13 @@
     ],
     "docker_images": {
         "Java 25": "ghcr.io/parkervcp/yolks:java_25",
+        "Java 26": "ghcr.io/parkervcp/yolks:java_26",
         "Java 21": "ghcr.io/parkervcp/yolks:java_21",
         "Java 17": "ghcr.io/parkervcp/yolks:java_17"
     },
     "file_denylist": [],
     "startup_commands": {
-        "Default": "java -Xms128M -XX:MaxRAMPercentage=90.0 -Dfml.readTimeout=180 @java9args.txt -jar lwjgl3ify-forgePatches.jar nogui"
+        "Default": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dfml.readTimeout=180 -Dfml.queryResult=confirm @java9args.txt -jar lwjgl3ify-forgePatches.jar nogui"
     },
     "config": {
         "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-ip\": \"0.0.0.0\",\n            \"server-port\": \"{{server.allocations.default.port}}\",\n            \"query.port\": \"{{env.SERVER_QUERY_PORT}}\",\n            \"rcon.port\": \"{{env.SERVER_RCON_PORT}}\",\n            \"enable-rcon\": \"{{env.SERVER_RCON}}\",\n            \"enable-query\": \"{{env.SERVER_QUERY}}\",\n            \"level-name\": \"{{env.LEVEL_NAME}}\",\n            \"level-seed\": \"{{env.SERVER_SEED}}\",\n            \"hardcore\": \"{{env.SERVER_HARDCORE}}\",\n            \"max-players\": \"{{env.MAX_PLAYERS}}\",\n            \"motd\": \"{{env.SERVER_MOTD}}\",\n            \"white-list\": \"{{env.SERVER_WHITELIST}}\"\n        }\n    }\n}",
@@ -33,16 +34,43 @@
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\n# GregTech New Horizons 2.8.X + Twist Space Technology Install Script\n# Stable GTNH only. No daily build support.\n# Uses temp install validation before replacing old pack files.\n# 12.5.2026\n# Now preserves ops, whitelist, both banned json and servertutil changes\n# 21.5.2026\n# removed serverutilities.cfg from the backup and restore system\n\nset -euo pipefail\ntrap 'echo \"ERROR: install failed on line $LINENO\"; exit 1' ERR\n\n: \"${GTVERSION:=2.8.4}\"\n: \"${TST_VERSION:=0.7.16}\"\n: \"${TST_UPDATE:=0}\"\n\nBASE_DIR=\"/mnt/server\"\nWORK_DIR=\"$BASE_DIR/.gtnh-install-work\"\nEXTRACT_DIR=\"$WORK_DIR/extracted\"\nBACKUP_DIR=\"$WORK_DIR/backup\"\n\nmkdir -p \"$BASE_DIR\"\n\ncase \"$TST_UPDATE\" in\n  0|1)\n    ;;\n  *)\n    echo \"ERROR: TST_UPDATE must be 0 or 1.\"\n    exit 1\n    ;;\nesac\n\nif [[ \"$GTVERSION\" != \"2.8.4\" ]]; then\n  echo \"ERROR: This TST egg supports GTNH 2.8.4 with TST 0.7.16.\"\n  echo \"Selected GTNH version: $GTVERSION\"\n  exit 1\nfi\n\nif [[ -z \"$TST_VERSION\" || \"$TST_VERSION\" == \"latest\" ]]; then\n  TST_VERSION=\"0.7.16\"\nfi\n\nif [[ \"$TST_VERSION\" != \"0.7.16\" ]]; then\n  echo \"ERROR: GTNH 2.8.4 requires TST 0.7.16.\"\n  echo \"Selected TST version: $TST_VERSION\"\n  exit 1\nfi\n\necho \"Installing dependencies...\"\napt update\nDEBIAN_FRONTEND=noninteractive apt install -y curl unzip ca-certificates rsync\n\nrm -rf \"$WORK_DIR\"\nmkdir -p \"$EXTRACT_DIR\" \"$BACKUP_DIR\"\n\nvalidate_pack() {\n  local dir=\"$1\"\n\n  if [[ ! -f \"$dir/java9args.txt\" ]]; then\n    echo \"ERROR: downloaded pack is missing java9args.txt\"\n    find \"$dir\" -maxdepth 2 -type f | sed 's#^#  #' | head -n 80\n    exit 1\n  fi\n\n  if [[ ! -f \"$dir/lwjgl3ify-forgePatches.jar\" ]]; then\n    echo \"ERROR: downloaded pack is missing lwjgl3ify-forgePatches.jar\"\n    find \"$dir\" -maxdepth 2 -type f | sed 's#^#  #' | head -n 80\n    exit 1\n  fi\n\n  echo \"Pack validation OK.\"\n}\n\ndownload_stable_to_temp() {\n  local listing_url=\"https://files.gtnewhorizons.com/?path=ServerPacks%2F\"\n  local base_url=\"https://downloads.gtnewhorizons.com/ServerPacks\"\n  local listing=\"\"\n  local zip_file=\"\"\n  local url=\"\"\n\n  echo \"Reading available GTNH server packs...\"\n  listing=\"$(\n    curl -fsSL --connect-timeout 20 --max-time 120 \\\n      --retry 3 --retry-delay 3 \"${listing_url}\"\n  )\"\n\n  zip_file=\"$(\n    grep -oE \\\n      'GT_New_Horizons_[^\"<>[:space:]]+_Server_Java_[0-9]+-[0-9]+\\.zip' \\\n      <<< \"${listing}\" |\n      grep -F \"GT_New_Horizons_${GTVERSION}_Server_Java_\" |\n      sort -V |\n      tail -n1 || true\n  )\"\n\n  if [[ -z \"${zip_file}\" ]]; then\n    echo \"ERROR: Could not find a modern-Java server pack for GTNH ${GTVERSION}.\"\n    exit 1\n  fi\n\n  url=\"${base_url}/${zip_file}\"\n\n  echo \"Downloading stable GTNH ${GTVERSION}...\"\n  echo \"Selected server pack: ${zip_file}\"\n  echo \"Download URL: ${url}\"\n\n  curl -fL --connect-timeout 20 --max-time 900 --retry 3 --retry-delay 3 \\\n    -o \"${WORK_DIR}/${zip_file}\" \"${url}\"\n\n  unzip -q -o \"${WORK_DIR}/${zip_file}\" -d \"${EXTRACT_DIR}\"\n  validate_pack \"${EXTRACT_DIR}\"\n}\n\ndownload_tst() {\n  echo \"Twist Space Technology support is always enabled in this egg.\"\n\n  mkdir -p \"$BASE_DIR/mods\"\n\n  local tst_jar=\"TwistSpaceTechnology-${TST_VERSION}.jar\"\n  local tst_url=\"https://github.com/Nxer/Twist-Space-Technology-Mod/releases/download/${TST_VERSION}/${tst_jar}\"\n\n  echo \"Removing old TST jars...\"\n  find \"$BASE_DIR/mods\" -maxdepth 1 -type f \\( -name 'TwistSpaceTechnology-*.jar' -o -name 'TwistSpaceTechnology *.jar' \\) -delete\n\n  echo \"Downloading ${tst_jar}...\"\n  curl -fL --connect-timeout 20 --max-time 900 --retry 3 --retry-delay 3 \\\n    -o \"$BASE_DIR/mods/$tst_jar\" \"$tst_url\"\n\n  if [[ \"$TST_UPDATE\" == \"1\" ]]; then\n    echo \"TST update mode enabled -> resetting GregTech.lang and TwistSpaceTechnology.cfg as recommended by the TST README...\"\n    rm -f \"$BASE_DIR/GregTech.lang\" \"$BASE_DIR/config/GregTech.lang\"\n    rm -f \"$BASE_DIR/config/TwistSpaceTechnology.cfg\"\n  else\n    echo \"TST update mode disabled -> keeping existing GregTech.lang and TwistSpaceTechnology.cfg when available\"\n  fi\n}\n\nbackup_tst_settings() {\n  if [[ \"$TST_UPDATE\" != \"0\" ]]; then\n    echo \"TST update mode enabled -> existing TST config/lang files will not be preserved.\"\n    return\n  fi\n\n  echo \"Backing up existing TST config/lang files...\"\n\n  for path in \\\n    \"GregTech.lang\" \\\n    \"config/GregTech.lang\" \\\n    \"config/TwistSpaceTechnology.cfg\"\n  do\n    if [[ -e \"$BASE_DIR/$path\" ]]; then\n      echo \"Preserving $path\"\n      mkdir -p \"$BACKUP_DIR/$(dirname \"$path\")\"\n      cp -a \"$BASE_DIR/$path\" \"$BACKUP_DIR/$path\"\n    fi\n  done\n}\n\nrestore_tst_settings() {\n  if [[ \"$TST_UPDATE\" != \"0\" ]]; then\n    return\n  fi\n\n  echo \"Restoring existing TST config/lang files...\"\n\n  for path in \\\n    \"GregTech.lang\" \\\n    \"config/GregTech.lang\" \\\n    \"config/TwistSpaceTechnology.cfg\"\n  do\n    if [[ -e \"$BACKUP_DIR/$path\" ]]; then\n      echo \"Restoring $path\"\n      mkdir -p \"$BASE_DIR/$(dirname \"$path\")\"\n      cp -a \"$BACKUP_DIR/$path\" \"$BASE_DIR/$path\"\n    fi\n  done\n}\n\ndownload_stable_to_temp\n\nif [[ -d \"$BASE_DIR/config/JourneyMapServer\" ]]; then\n  echo \"Backing up JourneyMapServer...\"\n  cp -a \"$BASE_DIR/config/JourneyMapServer\" \"$BACKUP_DIR/\"\nelse\n  echo \"No JourneyMapServer directory found to back up.\"\nfi\n\nbackup_tst_settings\n\n#this might break something in the future\necho \"Backing up serverutil settings, ops, whitelist and banned players files...\"\n\nfor path in \\\n  \"ops.json\" \\\n  \"whitelist.json\" \\\n  \"banned-players.json\" \\\n  \"banned-ips.json\" \\\n  \"serverutilities/server/ranks.txt\"\ndo\n  if [[ -e \"$BASE_DIR/$path\" ]]; then\n    echo \"Preserving $path\"\n    mkdir -p \"$BACKUP_DIR/$(dirname \"$path\")\"\n    cp -a \"$BASE_DIR/$path\" \"$BACKUP_DIR/$path\"\n  fi\ndone\n\necho \"Replacing old GTNH pack files and folders...\"\nrm -rf \\\n  \"$BASE_DIR/config\" \\\n  \"$BASE_DIR/libraries\" \\\n  \"$BASE_DIR/mods\" \\\n  \"$BASE_DIR/lwjgl3ify-forgePatches.jar\" \\\n  \"$BASE_DIR/java9args.txt\"\n\nrsync -a --no-perms \\\n  --exclude='.gtnh-install-work' \\\n  \"$EXTRACT_DIR\"/ \"$BASE_DIR\"/\n\nif [[ -d \"$BACKUP_DIR/JourneyMapServer\" ]]; then\n  echo \"Restoring JourneyMapServer...\"\n  mkdir -p \"$BASE_DIR/config\"\n  cp -a \"$BACKUP_DIR/JourneyMapServer\" \"$BASE_DIR/config/\"\nelse\n  echo \"No JourneyMapServer backup found - skipping restore.\"\nfi\n\nrestore_tst_settings\n\n#this might break something in the future\necho \"Restoring serverutil settings, ops, whitelist and banned players files...\"\n\nfor path in \\\n  \"ops.json\" \\\n  \"whitelist.json\" \\\n  \"banned-players.json\" \\\n  \"banned-ips.json\" \\\n  \"serverutilities/server/ranks.txt\"\ndo\n  if [[ -e \"$BACKUP_DIR/$path\" ]]; then\n    echo \"Restoring $path\"\n    mkdir -p \"$BASE_DIR/$(dirname \"$path\")\"\n    cp -a \"$BACKUP_DIR/$path\" \"$BASE_DIR/$path\"\n  fi\ndone\n\ndownload_tst\n\n# This also prevents permission issues from downloaded zips.\necho \"Fixing file and directory permissions...\"\nfind \"$BASE_DIR\" -type d -exec chmod 755 {} \\;\nfind \"$BASE_DIR\" -type f -exec chmod 644 {} \\;\n\nrm -f \"$BASE_DIR\"/*.bat\n\nif [[ -f \"$BASE_DIR/startserver-java9.sh\" ]]; then\n  chmod +x \"$BASE_DIR/startserver-java9.sh\"\nfi\n\nrm -rf \"$WORK_DIR\"\n\necho \"Installation process is completed\"\n",
+            "script": "#!/bin/bash\n# GregTech New Horizons + TST install script\n# Supports stable, beta, RC and daily releases.\n\nset -euo pipefail\ntrap 'echo \"ERROR: install failed on line $LINENO\"; exit 1' ERR\n\n: \"${GTVERSION:=latest}\"\n: \"${GTNH_DAILY:=false}\"\n: \"${GTNH_DAILY_BUILD:=latest}\"\n: \"${TST_VERSION:=}\"\n\n# Validate before dependencies, recovery or changes to existing server files.\n[[ -n \"$TST_VERSION\" ]] || { echo \"ERROR: Set TST_VERSION to a release tag or latest.\"; exit 1; }\n[[ \"$TST_VERSION\" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || {\n  echo \"ERROR: TST_VERSION must be a release tag or latest.\"; exit 1;\n}\n\nBASE_DIR=\"/mnt/server\"\nWORK_DIR=\"$BASE_DIR/.gtnh-install-work\"\nEXTRACT_DIR=\"$WORK_DIR/extracted\"\nBACKUP_DIR=\"$WORK_DIR/backup\"\nBACKUP_READY=\"$WORK_DIR/backup.complete\"\nTST_RESET_MARKER=\"$WORK_DIR/tst-reset-required\"\nTST_PENDING_MARKER=\"$BASE_DIR/.gtnh-tst-reset-pending\"\nTST_PENDING_RESET=false\nTST_SETTINGS=(\n  \"GregTech.lang\"\n  \"config/GregTech.lang\"\n  \"config/TwistSpaceTechnology.cfg\"\n)\n\nPRESERVE_PATHS=(\n  \"config/JourneyMapServer\"\n  \"ops.json\"\n  \"whitelist.json\"\n  \"banned-players.json\"\n  \"banned-ips.json\"\n  \"serverutilities/server/ranks.txt\"\n  \"serverutilities/server/players.txt\"\n  \"server.properties\"\n  \"${TST_SETTINGS[@]}\"\n)\n\necho \"Installing dependencies...\"\napt update\nDEBIAN_FRONTEND=noninteractive apt install -y curl jq unzip ca-certificates rsync\n\ndie() {\n  echo \"ERROR: $*\" >&2\n  exit 1\n}\n\nfetch_text() {\n  curl -fsSL --connect-timeout 20 --max-time 120 --retry 3 --retry-delay 3 \"$@\"\n}\n\ndownload_file() {\n  curl -fL --connect-timeout 20 --max-time 900 --retry 3 --retry-delay 3 \\\n    -o \"$2\" \"$1\"\n}\n\ngithub_api_get() {\n  fetch_text \\\n    -H \"Accept: application/vnd.github+json\" \\\n    -H \"X-GitHub-Api-Version: 2022-11-28\" \\\n    \"$1\"\n}\n\nvalidate_pack() {\n  local required\n\n  for required in java9args.txt lwjgl3ify-forgePatches.jar; do\n    [[ -f \"$1/$required\" ]] || die \"Downloaded pack is missing $required\"\n  done\n}\n\nprepare_pack() {\n  local archive=\"$WORK_DIR/$2\"\n\n  echo \"Downloading server pack: ${1##*/}\"\n  download_file \"$1\" \"$archive\"\n  unzip -q -o \"$archive\" -d \"$EXTRACT_DIR\"\n  validate_pack \"$EXTRACT_DIR\"\n  rm -f \"$archive\"\n}\n\ncopy_preserved_paths() {\n  local source_root=\"$1\" destination_root=\"$2\" path destination_parent\n\n  for path in \"${PRESERVE_PATHS[@]}\"; do\n    if [[ -e \"$source_root/$path\" ]]; then\n      destination_parent=\"$destination_root/$(dirname \"$path\")\"\n      mkdir -p \"$destination_parent\"\n      cp -a \"$source_root/$path\" \"$destination_parent/\"\n    fi\n  done\n}\n\ndownload_stable_to_temp() {\n  local version=\"$GTVERSION\"\n  local listing_url=\"https://files.gtnewhorizons.com/?path=ServerPacks%2F\"\n  local base_url=\"https://downloads.gtnewhorizons.com/ServerPacks\"\n  local listing pack_files zip_file\n\n  if [[ \"${version,,}\" == *beta* || \"${version,,}\" == *rc* ]]; then\n    listing_url=\"https://files.gtnewhorizons.com/?path=ServerPacks%2Fbetas%2F\"\n    base_url=\"$base_url/betas\"\n  fi\n\n  echo \"Reading available GTNH server packs...\"\n  listing=\"$(fetch_text \"$listing_url\")\"\n  pack_files=\"$(\n    grep -oE 'GT_New_Horizons_[^\"<>[:space:]]+_Server_Java_[0-9]+-[0-9]+\\.zip' \\\n      <<< \"$listing\" | sort -u || true\n  )\"\n\n  if [[ \"${version,,}\" == latest ]]; then\n    version=\"$(\n      sed -nE 's/^GT_New_Horizons_([0-9]+\\.[0-9]+\\.[0-9]+)_Server_Java_[0-9]+-[0-9]+\\.zip$/\\1/p' \\\n        <<< \"$pack_files\" | sort -Vu | tail -n1\n    )\"\n    [[ -n \"$version\" ]] || die \"Could not determine the latest stable GTNH version.\"\n    echo \"Resolved latest stable GTNH version: $version\"\n  fi\n\n  zip_file=\"$(\n    grep -iF \"GT_New_Horizons_${version}_Server_Java_\" <<< \"$pack_files\" | \\\n      sort -V | tail -n1 || true\n  )\"\n  [[ -n \"$zip_file\" ]] || die \"Could not find a modern-Java server pack for GTNH $version.\"\n\n  prepare_pack \"$base_url/$zip_file\" \"$zip_file\"\n}\n\ndownload_daily_to_temp() {\n  local releases_api=\"https://api.github.com/repos/GTNewHorizons/GTNH-Daily-Builds/releases\"\n  local release_json download_url\n\n  echo \"Daily builds enabled. Searching official GTNH daily releases...\"\n\n  if [[ \"${GTNH_DAILY_BUILD,,}\" == latest ]]; then\n    release_json=\"$(github_api_get \"$releases_api/latest\")\"\n  else\n    release_json=\"$(\n      github_api_get \"$releases_api?per_page=100\" |\n        jq -c --arg build \"+$GTNH_DAILY_BUILD\" \\\n          'first(.[] | select(.tag_name | endswith($build))) // empty'\n    )\"\n  fi\n\n  [[ -n \"$release_json\" && \"$release_json\" != null ]] || \\\n    die \"Could not find GTNH daily release: $GTNH_DAILY_BUILD\"\n\n  download_url=\"$(\n    jq -r 'first(.assets[]? | select(\n      .name | test(\"-server-java[0-9]+-[0-9]+\\\\.zip$\")\n    )) | .browser_download_url // empty' <<< \"$release_json\"\n  )\"\n  [[ -n \"$download_url\" ]] || die \"The selected daily release has no modern-Java server zip.\"\n\n  prepare_pack \"$download_url\" \"gtnh-daily-server.zip\"\n}\n\nreset_tst_settings() {\n  local path\n  for path in \"${TST_SETTINGS[@]}\"; do\n    rm -f \"$BASE_DIR/$path\"\n  done\n}\n\nprepare_tst() {\n  local api=\"https://api.github.com/repos/Nxer/Twist-Space-Technology-Mod/releases\"\n  local release_json asset_json url jar count installed old_version=\"\" new_version\n  local -a installed_jars\n  TST_RESET=\"$TST_PENDING_RESET\"\n\n  if [[ \"${TST_VERSION,,}\" == latest ]]; then\n    release_json=\"$(github_api_get \"$api/latest\")\"\n  else\n    release_json=\"$(github_api_get \"$api/tags/$TST_VERSION\")\"\n  fi\n  TST_RELEASE=\"$(jq -r '.tag_name // empty' <<< \"$release_json\")\"\n  [[ -n \"$TST_RELEASE\" ]] || die \"Could not resolve TST release $TST_VERSION.\"\n  asset_json=\"$(jq -c '[.assets[]? | select(\n    (.name | test(\"^TwistSpaceTechnology-[A-Za-z0-9._+-]+\\\\.jar$\")) and\n    (.name | test(\"-(dev|sources|javadoc)\\\\.jar$\"; \"i\") | not)\n  )]' <<< \"$release_json\")\"\n  count=\"$(jq 'length' <<< \"$asset_json\")\"\n  [[ \"$count\" == 1 ]] || die \"Expected one TST runtime jar in release $TST_RELEASE; found $count.\"\n  jar=\"$(jq -r '.[0].name' <<< \"$asset_json\")\"\n  url=\"$(jq -r '.[0].browser_download_url // empty' <<< \"$asset_json\")\"\n  [[ \"$url\" == https://github.com/Nxer/Twist-Space-Technology-Mod/releases/download/* ]] ||\n    die \"Unexpected TST download URL.\"\n\n  echo \"Downloading TST $TST_RELEASE ($jar)...\"\n  download_file \"$url\" \"$WORK_DIR/$jar\"\n  unzip -tq \"$WORK_DIR/$jar\" >/dev/null || die \"Downloaded TST jar is not a valid archive.\"\n  # Capture the listing before grep to avoid a pipefail/SIGPIPE false failure.\n  local entries\n  entries=\"$(unzip -Z1 \"$WORK_DIR/$jar\")\"\n  grep -qx 'mcmod.info' <<< \"$entries\" || die \"Downloaded TST jar is missing mcmod.info.\"\n\n  shopt -s nullglob\n  installed_jars=(\"$BASE_DIR\"/mods/TwistSpaceTechnology-*.jar \"$BASE_DIR\"/mods/TwistSpaceTechnology\\ *.jar)\n  shopt -u nullglob\n  (( ${#installed_jars[@]} <= 1 )) ||\n    die \"Multiple installed TST jars found. Keep only the intended installed version before reinstalling.\"\n  if (( ${#installed_jars[@]} == 1 )); then\n    installed=\"${installed_jars[0]##*/}\"\n    old_version=\"${installed%.jar}\"\n    old_version=\"${old_version#TwistSpaceTechnology-}\"\n    old_version=\"${old_version#TwistSpaceTechnology }\"\n  fi\n  new_version=\"${jar#TwistSpaceTechnology-}\"\n  new_version=\"${new_version%.jar}\"\n  if [[ -n \"$old_version\" && \"${old_version#v}\" != \"${new_version#v}\" ]]; then\n    TST_RESET=true\n    echo \"TST version changed: $old_version -> $new_version. Config/lang files will be reset.\"\n  elif [[ \"$TST_PENDING_RESET\" == true ]]; then\n    echo \"Completing the TST settings reset from the interrupted installation.\"\n  elif [[ -n \"$old_version\" ]]; then\n    echo \"TST version unchanged ($new_version). Preserving config/lang files.\"\n  else\n    echo \"No recognizable installed TST jar found. Preserving any existing config/lang files.\"\n  fi\n\n  mkdir -p \"$EXTRACT_DIR/mods\"\n  find \"$EXTRACT_DIR/mods\" -maxdepth 1 -type f \\\n    \\( -name 'TwistSpaceTechnology-*.jar' -o -name 'TwistSpaceTechnology *.jar' \\) -delete\n  cp \"$WORK_DIR/$jar\" \"$EXTRACT_DIR/mods/$jar\"\n  chmod 644 \"$EXTRACT_DIR/mods/$jar\"\n  rm -f \"$WORK_DIR/$jar\"\n  echo \"Check GTNH/TST compatibility: https://github.com/Nxer/Twist-Space-Technology-Mod#downloads--requirements\"\n}\n\narchive_tst_settings() {\n  local path archive_dir=\"\"\n  [[ \"$TST_RESET\" == true ]] || return 0\n  # The interrupted attempt already made its permanent archive.\n  [[ \"$TST_PENDING_RESET\" != true ]] || return 0\n  for path in \"${TST_SETTINGS[@]}\"; do\n    if [[ -e \"$BACKUP_DIR/$path\" ]]; then\n      if [[ -z \"$archive_dir\" ]]; then\n        mkdir -p \"$BASE_DIR/.gtnh-tst-backups\"\n        archive_dir=\"$(mktemp -d \"$BASE_DIR/.gtnh-tst-backups/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\"\n      fi\n      mkdir -p \"$archive_dir/$(dirname \"$path\")\"\n      cp -a \"$BACKUP_DIR/$path\" \"$archive_dir/$path\"\n    fi\n  done\n  if [[ -n \"$archive_dir\" ]]; then\n    echo \"Previous TST config/lang files saved to $archive_dir\"\n  fi\n}\n\n# Recover a completed snapshot before any cleanup or new installation attempt.\n# An unmarked backup may be partial or belong to an older installer: keep it.\nif [[ -e \"$BACKUP_READY\" ]]; then\n  [[ -d \"$BACKUP_DIR\" ]] || die \"Backup marker exists but $BACKUP_DIR is missing. Restore from a full backup before reinstalling.\"\n  echo \"Recovering preserved files from the interrupted installation...\"\n  copy_preserved_paths \"$BACKUP_DIR\" \"$BASE_DIR\"\n  if [[ -e \"$TST_RESET_MARKER\" ]]; then touch \"$TST_PENDING_MARKER\"; fi\nelif [[ -e \"$BACKUP_DIR\" ]]; then\n  die \"Unmarked backup found at $BACKUP_DIR. Keep it and recover the preserved files manually before removing $WORK_DIR and reinstalling.\"\nfi\n\nif [[ -e \"$TST_PENDING_MARKER\" ]]; then TST_PENDING_RESET=true; fi\n\nrm -rf \"$WORK_DIR\"\nmkdir -p \"$EXTRACT_DIR\"\n\ncase \"${GTNH_DAILY,,}\" in\n  true) download_daily_to_temp ;;\n  false) download_stable_to_temp ;;\n  *) die \"GTNH_DAILY must be true or false.\" ;;\nesac\n\nprepare_tst\n\necho \"Backing up preserved server files...\"\nmkdir -p \"$BACKUP_DIR\"\ncopy_preserved_paths \"$BASE_DIR\" \"$BACKUP_DIR\"\narchive_tst_settings\nif [[ \"$TST_RESET\" == true ]]; then touch \"$TST_RESET_MARKER\" \"$TST_PENDING_MARKER\"; fi\ntouch \"$BACKUP_READY\"\n\necho \"Replacing old GTNH pack files and folders...\"\nrm -rf \\\n  \"$BASE_DIR/config\" \\\n  \"$BASE_DIR/libraries\" \\\n  \"$BASE_DIR/mods\" \\\n  \"$BASE_DIR/lwjgl3ify-forgePatches.jar\" \\\n  \"$BASE_DIR/java9args.txt\"\n\nrsync -a --no-perms \\\n  --exclude='.gtnh-install-work' \\\n  \"$EXTRACT_DIR\"/ \"$BASE_DIR\"/\n\necho \"Restoring preserved server files...\"\ncopy_preserved_paths \"$BACKUP_DIR\" \"$BASE_DIR\"\nif [[ \"$TST_RESET\" == true ]]; then reset_tst_settings; fi\nrm -f \"$TST_PENDING_MARKER\"\n\nrm -rf \"$WORK_DIR\"\necho \"Installation completed successfully. Refresh the page, then start the server.\"",
             "container": "debian:bookworm-slim",
             "entrypoint": "bash"
         }
     },
     "variables": [
         {
-            "name": "Hardcore Mode",
-            "description": "Enable Hardcore Mode for the world",
-            "env_variable": "SERVER_HARDCORE",
+            "name": "Modpack version",
+            "description": "Enter a GTNH version, for example 2.8.4, 2.9.0-beta-3 or 2.9.0-RC-2, or use latest for the newest stable release. Ignored when daily builds are enabled. Check compatibility with your selected TST version.",
+            "env_variable": "GTVERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required"
+            ],
+            "sort": 1
+        },
+        {
+            "name": "Twist Space Technology version",
+            "description": "Enter a compatible TST release tag or latest, for example 0.7.16, 0.8.0-beta3.2 or 0.8.0-RC2.3. With latest, a version change backs up and resets TST settings. Releases and GTNH compatibility: https://github.com/Nxer/Twist-Space-Technology-Mod",
+            "env_variable": "TST_VERSION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:64",
+                "regex:/^[A-Za-z0-9][A-Za-z0-9._+-]*$/"
+            ],
+            "sort": 2
+        },
+        {
+            "name": "Use Daily Builds",
+            "description": "Use a GTNH daily modern-Java server release instead of stable GTVERSION.",
+            "env_variable": "GTNH_DAILY",
             "default_value": "false",
             "user_viewable": true,
             "user_editable": true,
@@ -51,6 +79,33 @@
                 "in:true,false"
             ],
             "sort": 3
+        },
+        {
+            "name": "Daily Build Number",
+            "description": "Only used when Use Daily Builds is enabled. Set to 'latest' for the newest daily release, or enter the build number of an available daily release.",
+            "env_variable": "GTNH_DAILY_BUILD",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "string",
+                "max:10",
+                "required"
+            ],
+            "sort": 4
+        },
+        {
+            "name": "Message of the Day",
+            "description": "Set the server MOTD",
+            "env_variable": "SERVER_MOTD",
+            "default_value": "GT:New Horizons + TST",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "sort": 5
         },
         {
             "name": "Max Players",
@@ -62,108 +117,6 @@
             "rules": [
                 "required",
                 "numeric"
-            ],
-            "sort": 4
-        },
-        {
-            "name": "Message of the Day",
-            "description": "Set the server MOTD",
-            "env_variable": "SERVER_MOTD",
-            "default_value": "GT:New Horizons",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "nullable",
-                "string"
-            ],
-            "sort": 5
-        },
-        {
-            "name": "Modpack version",
-            "description": "GTNH version for java 17-25 file. TST 0.7.16 requires GTNH 2.8.4.",
-            "env_variable": "GTVERSION",
-            "default_value": "2.8.4",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required"
-            ],
-            "sort": 1
-        },
-        {
-            "name": "Old memory env (deprecated)",
-            "description": "Legacy compatibility to prevent a crash only if installed using an earlier version of this egg. Update startup command manually in admin view if so: java -Xms128M -XX:MaxRAMPercentage=90.0 -Dfml.readTimeout=180 @java9args.txt -jar lwjgl3ify-forgePatches.jar nogui",
-            "env_variable": "SERVER_MAXRAM",
-            "default_value": "6G",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required"
-            ],
-            "sort": 14
-        },
-        {
-            "name": "Query Port",
-            "description": "Set the query port for the server",
-            "env_variable": "SERVER_QUERY_PORT",
-            "default_value": "25565",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "numeric"
-            ],
-            "sort": 8
-        },
-        {
-            "name": "Query Status",
-            "description": "Set server query status enabled/disabled",
-            "env_variable": "SERVER_QUERY",
-            "default_value": "false",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:true,false"
-            ],
-            "sort": 9
-        },
-        {
-            "name": "Rcon Status",
-            "description": "Enable or disable server rcon",
-            "env_variable": "SERVER_RCON",
-            "default_value": "false",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:true,false"
-            ],
-            "sort": 10
-        },
-        {
-            "name": "Server Rcon Port",
-            "description": "Set the server rcon port",
-            "env_variable": "SERVER_RCON_PORT",
-            "default_value": "25575",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "numeric"
-            ],
-            "sort": 11
-        },
-        {
-            "name": "Server Seed",
-            "description": "Set a custom seed for the World map",
-            "env_variable": "SERVER_SEED",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "nullable",
-                "string"
             ],
             "sort": 6
         },
@@ -181,33 +134,6 @@
             "sort": 7
         },
         {
-            "name": "Twist Space Technology version",
-            "description": "TST 0.7.16 is the compatible version for GTNH 2.8.4.",
-            "env_variable": "TST_VERSION",
-            "default_value": "0.7.16",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "string",
-                "max:30"
-            ],
-            "sort": 12
-        },
-        {
-            "name": "Update Twist Space Technology",
-            "description": "Set to 1 ONLY when updating TST. This resets GregTech.lang and TwistSpaceTechnology.cfg as required by the TST README. Set back to 0 after reinstall.",
-            "env_variable": "TST_UPDATE",
-            "default_value": "0",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:0,1"
-            ],
-            "sort": 13
-        },
-        {
             "name": "World Name",
             "description": "Change the default world name",
             "env_variable": "LEVEL_NAME",
@@ -219,7 +145,85 @@
                 "string",
                 "max:20"
             ],
-            "sort": 2
+            "sort": 8
+        },
+        {
+            "name": "Server Seed",
+            "description": "Set a custom seed for the World map",
+            "env_variable": "SERVER_SEED",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "sort": 9
+        },
+        {
+            "name": "Hardcore Mode",
+            "description": "Enable Hardcore Mode for the world",
+            "env_variable": "SERVER_HARDCORE",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 10
+        },
+        {
+            "name": "Query Status",
+            "description": "Set server query status enabled/disabled",
+            "env_variable": "SERVER_QUERY",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 11
+        },
+        {
+            "name": "Query Port",
+            "description": "Set the query port for the server",
+            "env_variable": "SERVER_QUERY_PORT",
+            "default_value": "25565",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "numeric"
+            ],
+            "sort": 12
+        },
+        {
+            "name": "Rcon Status",
+            "description": "Enable or disable server rcon",
+            "env_variable": "SERVER_RCON",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 13
+        },
+        {
+            "name": "Server Rcon Port",
+            "description": "Set the server rcon port",
+            "env_variable": "SERVER_RCON_PORT",
+            "default_value": "25575",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "numeric"
+            ],
+            "sort": 14
         }
     ]
 }

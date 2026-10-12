@@ -1,102 +1,79 @@
-# GregTech: New Horizons Pelican Egg
+# GregTech: New Horizons Pelican Eggs
 
-A Pelican egg for modern-Java GregTech: New Horizons server packs. It supports stable, beta, release-candidate and daily builds.
+Choose the egg for your server:
 
-Use [`Pelican-GTNH-egg.json`](Pelican-GTNH-egg.json) for new installations. The egg is designed to follow future GTNH releases as long as the official download locations, package names and server layout remain compatible.
+- [GTNH universal](Pelican-GTNH-egg.json) for the standard modpack.
+- [GTNH universal + Twist Space Technology](Pelican-GTNH-twist-space-technology-egg.json) for GTNH with TST.
 
-## Features
+Both support stable, beta, release-candidate and daily modern-Java GTNH server packs. Java 17, 21, 25 and 26 images are included. Choose a Java version within the range shown in the selected server pack's filename.
 
-- Installs the latest stable release or an exact stable, beta or release-candidate version.
-- Installs the latest daily build or a specific daily build number.
-- Downloads daily builds from the official GTNH GitHub releases without requiring a GitHub token.
-- Includes Java 17, 21, 25 and 26 container images. Select a Java version supported by the chosen GTNH server pack. Java 26 currently requires a daily package labelled Java 17–26.
-- Uses 95% of the container memory limit for the Minecraft server.
-- Downloads, extracts and validates an update before replacing the active modpack files.
-- Automatically confirms the Forge/FML update prompt when the server starts.
+## Install
 
-## Install and update
+1. Import the chosen JSON into Pelican and create a server using that egg.
+2. Select a compatible Java image and the wanted versions below.
+3. Wait for installation to finish, then start the server and accept the Minecraft EULA when prompted.
 
-Import [`Pelican-GTNH-egg.json`](Pelican-GTNH-egg.json) into Pelican and create a server from it.
+For stable, beta or RC releases, set `GTNH_DAILY=false` and enter a `GTVERSION`, for example `2.8.4`, `2.9.0-beta-3` or `2.9.0-RC-2`. Use `latest` for the newest stable release.
 
-For stable, beta and release-candidate builds:
+For daily builds, set `GTNH_DAILY=true` and `GTNH_DAILY_BUILD=latest` or an available build number. `GTVERSION` is ignored in daily mode.
 
-- Set `GTNH_DAILY` to `false`.
-- Set `GTVERSION` to `latest` or an exact version such as `2.8.0`, `2.9.0-beta-1` or `2.9.0-rc-1`.
+## Twist Space Technology
 
-For daily builds:
+`TST_VERSION` is required and has an empty default. Enter a compatible TST release tag, for example `0.7.16`, `0.8.0-beta3.2` or `0.8.0-RC2.3`, or explicitly enter `latest`. Check the [TST releases](https://github.com/Nxer/Twist-Space-Technology-Mod/releases) and [GTNH compatibility table](https://github.com/Nxer/Twist-Space-Technology-Mod#downloads--requirements) before choosing. Players also need a compatible TST version in their clients.
 
-- Set `GTNH_DAILY` to `true`.
-- Set `GTNH_DAILY_BUILD` to `latest` or a build number.
-- `GTVERSION` is ignored while daily mode is enabled.
+TST is installed on every reinstall:
 
-To update an existing server:
+- The same detected TST version preserves its config and GregTech language files.
+- A version change saves those files in `.gtnh-tst-backups` and resets them. Review and reapply your custom settings after the server creates the new config.
+- If the installed version cannot be detected, existing settings are preserved and the installer reports it in the log.
 
-1. Stop the server and create a full backup.
-2. Select the wanted version and a compatible Java image in the startup menu.
-3. Reinstall the server.
-4. Wait until the installer reports that installation completed successfully.
-5. Refresh the Pelican page and start the server.
+With `latest`, a new release can change the version and reset settings during any reinstall. Pin a version to control when this happens.
 
-The installer cannot start the server automatically after a reinstall. If a server was migrated from an older egg, reset its startup command to the egg default if it still contains `SERVER_MAXRAM`.
+## Update the server
 
-If an installation stops after backing up the preserved files, the next attempt restores that completed backup before clearing its temporary files. If restoration fails, the backup stays available for another attempt. This recovers the selected files listed below, not the entire previous modpack.
+1. Stop the server and create a **full server backup**.
+2. Select the wanted GTNH version, a compatible Java image and, for TST servers, a compatible TST version.
+3. Click **Reinstall** and wait for installation to complete successfully.
+4. Refresh the panel page and start the server.
 
-If the installer reports an **unmarked backup**, it stops without deleting it. This can be an incomplete backup or one left by an older egg. Copy `.gtnh-install-work/backup` somewhere safe, inspect and recover its preserved files to their corresponding server paths (for example, `backup/config/JourneyMapServer` to `config/JourneyMapServer`), and only then remove `.gtnh-install-work` and reinstall. Use your full server backup if the preserved copy is incomplete.
+The installer does not start the server automatically after reinstalling.
 
-## Data preserved during reinstall
+## What is preserved?
 
-World folders are left untouched during reinstall. A full backup is still strongly recommended.
-
-The following paths are backed up and restored automatically:
+World folders are left untouched. The installer backs up and restores:
 
 - `config/JourneyMapServer`
 - `server.properties`
-- `ops.json`
-- `whitelist.json`
-- `banned-players.json`
-- `banned-ips.json`
-- `serverutilities/server/ranks.txt`
-- `serverutilities/server/players.txt`
+- Operators, whitelist and ban files
+- `serverutilities/server/ranks.txt` and `players.txt`
 
-The modpack's `config` directory, except for JourneyMapServer, as well as `libraries`, `mods`, Java argument files and the Forge-patched server file are replaced during reinstall. Back up custom configuration and custom mods separately.
+The modpack's other configs, libraries and mods are replaced. **Save custom mods and custom configuration separately.** Check that ServerUtilities ranks are enabled again after updating if you use them. TST settings follow the rules above.
 
-`serverutilities/serverutilities.cfg` is intentionally not preserved so that updated defaults from the modpack can be installed. If you use ServerUtilities ranks, check the ranks section in that file after reinstall and enable it again when necessary.
+These copies are not a full server backup. If installation reports an **unmarked backup**, keep `.gtnh-install-work/backup` and recover its contents or use your full backup before removing the temporary folder and retrying.
 
-> **Always back up the complete server, especially the world, before reinstalling.**
+## Update an existing egg
+
+Import the new JSON to update the matching Pelican egg, or use its configured update URL once the new files have been published. The universal TST egg retains the old TST egg's UUID so it can update existing installations.
+
+Check the server's startup settings after updating. For the first TST migration test, keep the current GTNH version and set `TST_VERSION` to the currently installed TST version. Set `GTNH_DAILY=false` and `GTNH_DAILY_BUILD=latest` for an ordinary release. Existing values may remain after updating, so check them manually.
+
+If the server still uses an older startup command, reset it to the egg's new default. The new command uses 95% of the container memory limit and automatically confirms Forge/FML update prompts. The old TST egg used 90%; you can retain that limit in a custom startup command if needed. `SERVER_MAXRAM` and `TST_UPDATE` are no longer used.
+
+Updating a shared egg affects every server using it. Use a separate test installation when needed. To add TST to a standard GTNH server, switch it to the TST egg, check its version settings and reinstall after taking a full backup.
+
+When using **Change Egg** to switch between these GTNH eggs, leave **Keep old variables if possible?** enabled. This keeps matching startup values, such as the GTNH version and world name; new settings use the new egg's defaults. Check all version settings, set `TST_VERSION` when adding TST, and select a compatible Java image before reinstalling. Changing the egg resets the Java image and startup command to the new egg's defaults. This toggle does not preserve server files during reinstall.
 
 ## Legacy eggs
 
-Historical and version-specific eggs are stored in [`legacy`](legacy/). They are retained for reference and are not recommended for new installations.
+Historical versions are kept in [legacy](legacy/) for reference. Use the universal eggs for new installations.
 
-The root-level [`Pelican-GTNH-2.8.X-egg.json`](Pelican-GTNH-2.8.X-egg.json) remains as a compatibility copy for installations using the old update URL. Its update URL points to the new universal filename.
-
-## Compatibility note
-
-“Universal” means that version and Java-package detection are no longer hard-coded to one release series. A future GTNH change to its download service, archive naming or server file layout may still require an egg update.
-
-## Changelog
-
-### 2026-09-04
-
-- Replaced the 2.8.x-specific main egg with the universal egg.
-- Added stable, beta, release-candidate and daily build detection.
-- Removed the GitHub-token requirement for daily builds.
-- Added dynamic Java-range package detection and Java 26 image support.
-- Added `server.properties` and `serverutilities/server/players.txt` to reinstall preservation.
-- Removed the obsolete `SERVER_MAXRAM` environment variable.
-- Moved historical/version-specific eggs to `legacy`.
-
-### Earlier changes
-
-- Added support for daily builds and exact daily build selection.
-- Changed server memory allocation to 95% of the Pelican container limit.
-- Added beta support and an egg icon.
-- Added reinstall preservation for JourneyMapServer, operators, allowlist, bans and ServerUtilities ranks.
-- Removed `serverutilities/serverutilities.cfg` from reinstall preservation so modpack updates can replace it.
+The old root filenames [Pelican-GTNH-2.8.X-egg.json](Pelican-GTNH-2.8.X-egg.json) and [Pelican-GTNH-2.8.X-twist-space-technology-egg.json](Pelican-GTNH-2.8.X-twist-space-technology-egg.json) are compatibility copies of the new universal eggs. Their update URLs point to the universal filenames.
 
 ## More information
 
-- [GTNH Wiki — Server Setup & Update Guide](https://wiki.gtnewhorizons.com/wiki/Server_Setup#Server_Update)
-- [GTNH Official Downloads](https://www.gtnewhorizons.com/downloads/)
+- [GTNH server setup and update guide](https://wiki.gtnewhorizons.com/wiki/Server_Setup#Server_Update)
+- [Official GTNH downloads](https://www.gtnewhorizons.com/downloads/)
 - [GTNH Discord](https://discord.gg/gtnh)
-- [Pterodactyl version](https://github.com/Loordi/Pterodactyl-eggs/tree/main/GregTech%20new%20horizons)
+- [Pterodactyl versions](https://github.com/Loordi/Pterodactyl-eggs/tree/main/GregTech%20new%20horizons)
+
+Future changes to GTNH download locations, archive names or server layout may require an egg update.
