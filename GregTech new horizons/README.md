@@ -17,18 +17,6 @@ For stable, beta or RC releases, set `GTNH_DAILY=false` and enter a `GTVERSION`,
 
 For daily builds, set `GTNH_DAILY=true` and `GTNH_DAILY_BUILD=latest` or an available build number. `GTVERSION` is ignored in daily mode.
 
-## Twist Space Technology
-
-`TST_VERSION` is required and has an empty default. Enter a compatible TST release tag, for example `0.7.16`, `0.8.0-beta3.2` or `0.8.0-RC2.3`, or explicitly enter `latest`. Check the [TST releases](https://github.com/Nxer/Twist-Space-Technology-Mod/releases) and [GTNH compatibility table](https://github.com/Nxer/Twist-Space-Technology-Mod#downloads--requirements) before choosing. Players also need a compatible TST version in their clients.
-
-TST is installed on every reinstall:
-
-- The same detected TST version preserves its config and GregTech language files.
-- A version change saves those files in `.gtnh-tst-backups` and resets them. Review and reapply your custom settings after the server creates the new config.
-- If the installed version cannot be detected, existing settings are preserved and the installer reports it in the log.
-
-With `latest`, a new release can change the version and reset settings during any reinstall. Pin a version to control when this happens.
-
 ## Update the server
 
 1. Stop the server and create a **full server backup**.
@@ -62,6 +50,18 @@ If the server still uses an older startup command, reset it to the egg's new def
 Updating a shared egg affects every server using it. Use a separate test installation when needed. To add TST to a standard GTNH server, switch it to the TST egg, check its version settings and reinstall after taking a full backup.
 
 When using **Change Egg** to switch between these GTNH eggs, leave **Keep old variables if possible?** enabled. This keeps matching startup values, such as the GTNH version and world name; new settings use the new egg's defaults. Check all version settings, set `TST_VERSION` when adding TST, and select a compatible Java image before reinstalling. Changing the egg resets the Java image and startup command to the new egg's defaults. This toggle does not preserve server files during reinstall.
+
+## Twist Space Technology
+
+`TST_VERSION` is required and has an empty default. Enter a compatible TST release tag, for example `0.7.16`, `0.8.0-beta3.2` or `0.8.0-RC2.3`, or explicitly enter `latest`. Check the [TST releases](https://github.com/Nxer/Twist-Space-Technology-Mod/releases) and [GTNH compatibility table](https://github.com/Nxer/Twist-Space-Technology-Mod#downloads--requirements) before choosing. Players also need a compatible TST version in their clients.
+
+TST is installed on every reinstall:
+
+- The same detected TST version preserves its config and GregTech language files.
+- A version change saves those files in `.gtnh-tst-backups` and resets them. Review and reapply your custom settings after the server creates the new config.
+- If the installed version cannot be detected, existing settings are preserved and the installer reports it in the log.
+
+With `latest`, a new release can change the version and reset settings during any reinstall. Pin a version to control when this happens.
 
 ## Legacy eggs
 
