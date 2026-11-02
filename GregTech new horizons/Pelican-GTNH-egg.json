@@ -4,7 +4,7 @@
         "version": "PLCN_v3",
         "update_url": "https://raw.githubusercontent.com/Loordi/Pelican-panel-eggs/main/GregTech%20new%20horizons/Pelican-GTNH-egg.json"
     },
-    "exported_at": "2026-10-12T09:08:26+00:00",
+    "exported_at": "2026-11-02T12:30:09+00:00",
     "name": "GregTech: New Horizons",
     "author": "looordi@orkenstein.com",
     "uuid": "18d7ce4c-33a5-4d3e-bd5b-8beb85200da1",
@@ -24,7 +24,7 @@
     },
     "file_denylist": [],
     "startup_commands": {
-        "Default": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dfml.readTimeout=180 -Dfml.queryResult=confirm @java9args.txt -jar lwjgl3ify-forgePatches.jar nogui"
+        "Default": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dfml.readTimeout=180 -Dfml.queryResult=confirm -Duser.language=en @java9args.txt -jar lwjgl3ify-forgePatches.jar nogui"
     },
     "config": {
         "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-ip\": \"0.0.0.0\",\n            \"server-port\": \"{{server.allocations.default.port}}\",\n            \"query.port\": \"{{env.SERVER_QUERY_PORT}}\",\n            \"rcon.port\": \"{{env.SERVER_RCON_PORT}}\",\n            \"enable-rcon\": \"{{env.SERVER_RCON}}\",\n            \"enable-query\": \"{{env.SERVER_QUERY}}\",\n            \"level-name\": \"{{env.LEVEL_NAME}}\",\n            \"level-seed\": \"{{env.SERVER_SEED}}\",\n            \"hardcore\": \"{{env.SERVER_HARDCORE}}\",\n            \"max-players\": \"{{env.MAX_PLAYERS}}\",\n            \"motd\": \"{{env.SERVER_MOTD}}\",\n            \"white-list\": \"{{env.SERVER_WHITELIST}}\"\n        }\n    }\n}",
@@ -41,31 +41,6 @@
     },
     "variables": [
         {
-            "name": "Modpack version",
-            "description": "Enter a GTNH version, for example 2.8.4, 2.9.0-beta-3 or 2.9.0-RC-2, or use latest for the newest stable release. Ignored when daily builds are enabled.",
-            "env_variable": "GTVERSION",
-            "default_value": "latest",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required"
-            ],
-            "sort": 1
-        },
-        {
-            "name": "Use Daily Builds",
-            "description": "Use a GTNH daily modern-Java server release instead of stable GTVERSION.",
-            "env_variable": "GTNH_DAILY",
-            "default_value": "false",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:true,false"
-            ],
-            "sort": 2
-        },
-        {
             "name": "Daily Build Number",
             "description": "Only used when Use Daily Builds is enabled. Set to 'latest' for the newest daily release, or enter the build number of an available daily release.",
             "env_variable": "GTNH_DAILY_BUILD",
@@ -78,72 +53,6 @@
                 "required"
             ],
             "sort": 3
-        },
-        {
-            "name": "Message of the Day",
-            "description": "Set the server MOTD",
-            "env_variable": "SERVER_MOTD",
-            "default_value": "GT:New Horizons",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "nullable",
-                "string"
-            ],
-            "sort": 4
-        },
-        {
-            "name": "Max Players",
-            "description": "Set a total server player limit",
-            "env_variable": "MAX_PLAYERS",
-            "default_value": "20",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "numeric"
-            ],
-            "sort": 5
-        },
-        {
-            "name": "Server Whitelist",
-            "description": "Enable/Disable Server Whitelist",
-            "env_variable": "SERVER_WHITELIST",
-            "default_value": "false",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:true,false"
-            ],
-            "sort": 6
-        },
-        {
-            "name": "World Name",
-            "description": "Change the default world name",
-            "env_variable": "LEVEL_NAME",
-            "default_value": "World",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "string",
-                "max:20"
-            ],
-            "sort": 7
-        },
-        {
-            "name": "Server Seed",
-            "description": "Set a custom seed for the World map",
-            "env_variable": "SERVER_SEED",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "nullable",
-                "string"
-            ],
-            "sort": 8
         },
         {
             "name": "Hardcore Mode",
@@ -159,17 +68,42 @@
             "sort": 9
         },
         {
-            "name": "Query Status",
-            "description": "Set server query status enabled/disabled",
-            "env_variable": "SERVER_QUERY",
-            "default_value": "false",
+            "name": "Max Players",
+            "description": "Set a total server player limit",
+            "env_variable": "MAX_PLAYERS",
+            "default_value": "20",
             "user_viewable": true,
             "user_editable": true,
             "rules": [
                 "required",
-                "in:true,false"
+                "numeric"
             ],
-            "sort": 10
+            "sort": 5
+        },
+        {
+            "name": "Message of the Day",
+            "description": "Set the server MOTD",
+            "env_variable": "SERVER_MOTD",
+            "default_value": "GT:New Horizons",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "sort": 4
+        },
+        {
+            "name": "Modpack version",
+            "description": "Enter a GTNH version, for example 2.8.4, 2.9.0-beta-3 or 2.9.0-RC-2, or use latest for the newest stable release. Ignored when daily builds are enabled.",
+            "env_variable": "GTVERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required"
+            ],
+            "sort": 1
         },
         {
             "name": "Query Port",
@@ -183,6 +117,19 @@
                 "numeric"
             ],
             "sort": 11
+        },
+        {
+            "name": "Query Status",
+            "description": "Set server query status enabled/disabled",
+            "env_variable": "SERVER_QUERY",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 10
         },
         {
             "name": "Rcon Status",
@@ -209,6 +156,59 @@
                 "numeric"
             ],
             "sort": 13
+        },
+        {
+            "name": "Server Seed",
+            "description": "Set a custom seed for the World map",
+            "env_variable": "SERVER_SEED",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "sort": 8
+        },
+        {
+            "name": "Server Whitelist",
+            "description": "Enable/Disable Server Whitelist",
+            "env_variable": "SERVER_WHITELIST",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 6
+        },
+        {
+            "name": "Use Daily Builds",
+            "description": "Use a GTNH daily modern-Java server release instead of stable GTVERSION.",
+            "env_variable": "GTNH_DAILY",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 2
+        },
+        {
+            "name": "World Name",
+            "description": "Change the default world name",
+            "env_variable": "LEVEL_NAME",
+            "default_value": "World",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:20"
+            ],
+            "sort": 7
         }
     ]
 }

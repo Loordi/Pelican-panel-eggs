@@ -4,7 +4,7 @@
         "version": "PLCN_v3",
         "update_url": "https://raw.githubusercontent.com/Loordi/Pelican-panel-eggs/main/GregTech%20new%20horizons/Pelican-GTNH-twist-space-technology-egg.json"
     },
-    "exported_at": "2026-10-12T09:12:21+00:00",
+    "exported_at": "2026-11-02T12:40:37+00:00",
     "name": "GregTech: New Horizons + Twist Space Technology",
     "author": "looordi@orkenstein.com",
     "uuid": "b04ec56e-cb5d-432a-a1e1-4f9bf9d8da46",
@@ -24,7 +24,7 @@
     },
     "file_denylist": [],
     "startup_commands": {
-        "Default": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dfml.readTimeout=180 -Dfml.queryResult=confirm @java9args.txt -jar lwjgl3ify-forgePatches.jar nogui"
+        "Default": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dfml.readTimeout=180 -Dfml.queryResult=confirm -Duser.language=en @java9args.txt -jar lwjgl3ify-forgePatches.jar nogui"
     },
     "config": {
         "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-ip\": \"0.0.0.0\",\n            \"server-port\": \"{{server.allocations.default.port}}\",\n            \"query.port\": \"{{env.SERVER_QUERY_PORT}}\",\n            \"rcon.port\": \"{{env.SERVER_RCON_PORT}}\",\n            \"enable-rcon\": \"{{env.SERVER_RCON}}\",\n            \"enable-query\": \"{{env.SERVER_QUERY}}\",\n            \"level-name\": \"{{env.LEVEL_NAME}}\",\n            \"level-seed\": \"{{env.SERVER_SEED}}\",\n            \"hardcore\": \"{{env.SERVER_HARDCORE}}\",\n            \"max-players\": \"{{env.MAX_PLAYERS}}\",\n            \"motd\": \"{{env.SERVER_MOTD}}\",\n            \"white-list\": \"{{env.SERVER_WHITELIST}}\"\n        }\n    }\n}",
@@ -41,6 +41,59 @@
     },
     "variables": [
         {
+            "name": "Daily Build Number",
+            "description": "Only used when Use Daily Builds is enabled. Set to 'latest' for the newest daily release, or enter the build number of an available daily release.",
+            "env_variable": "GTNH_DAILY_BUILD",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "string",
+                "max:10",
+                "required"
+            ],
+            "sort": 4
+        },
+        {
+            "name": "Hardcore Mode",
+            "description": "Enable Hardcore Mode for the world",
+            "env_variable": "SERVER_HARDCORE",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 10
+        },
+        {
+            "name": "Max Players",
+            "description": "Set a total server player limit",
+            "env_variable": "MAX_PLAYERS",
+            "default_value": "20",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "numeric"
+            ],
+            "sort": 6
+        },
+        {
+            "name": "Message of the Day",
+            "description": "Set the server MOTD",
+            "env_variable": "SERVER_MOTD",
+            "default_value": "GT:New Horizons + TST",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "sort": 5
+        },
+        {
             "name": "Modpack version",
             "description": "Enter a GTNH version, for example 2.8.4, 2.9.0-beta-3 or 2.9.0-RC-2, or use latest for the newest stable release. Ignored when daily builds are enabled. Check compatibility with your selected TST version.",
             "env_variable": "GTVERSION",
@@ -51,6 +104,84 @@
                 "required"
             ],
             "sort": 1
+        },
+        {
+            "name": "Query Port",
+            "description": "Set the query port for the server",
+            "env_variable": "SERVER_QUERY_PORT",
+            "default_value": "25565",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "numeric"
+            ],
+            "sort": 12
+        },
+        {
+            "name": "Query Status",
+            "description": "Set server query status enabled/disabled",
+            "env_variable": "SERVER_QUERY",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 11
+        },
+        {
+            "name": "Rcon Status",
+            "description": "Enable or disable server rcon",
+            "env_variable": "SERVER_RCON",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 13
+        },
+        {
+            "name": "Server Rcon Port",
+            "description": "Set the server rcon port",
+            "env_variable": "SERVER_RCON_PORT",
+            "default_value": "25575",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "numeric"
+            ],
+            "sort": 14
+        },
+        {
+            "name": "Server Seed",
+            "description": "Set a custom seed for the World map",
+            "env_variable": "SERVER_SEED",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "sort": 9
+        },
+        {
+            "name": "Server Whitelist",
+            "description": "Enable/Disable Server Whitelist",
+            "env_variable": "SERVER_WHITELIST",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "in:true,false"
+            ],
+            "sort": 7
         },
         {
             "name": "Twist Space Technology version",
@@ -81,59 +212,6 @@
             "sort": 3
         },
         {
-            "name": "Daily Build Number",
-            "description": "Only used when Use Daily Builds is enabled. Set to 'latest' for the newest daily release, or enter the build number of an available daily release.",
-            "env_variable": "GTNH_DAILY_BUILD",
-            "default_value": "latest",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "string",
-                "max:10",
-                "required"
-            ],
-            "sort": 4
-        },
-        {
-            "name": "Message of the Day",
-            "description": "Set the server MOTD",
-            "env_variable": "SERVER_MOTD",
-            "default_value": "GT:New Horizons + TST",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "nullable",
-                "string"
-            ],
-            "sort": 5
-        },
-        {
-            "name": "Max Players",
-            "description": "Set a total server player limit",
-            "env_variable": "MAX_PLAYERS",
-            "default_value": "20",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "numeric"
-            ],
-            "sort": 6
-        },
-        {
-            "name": "Server Whitelist",
-            "description": "Enable/Disable Server Whitelist",
-            "env_variable": "SERVER_WHITELIST",
-            "default_value": "false",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:true,false"
-            ],
-            "sort": 7
-        },
-        {
             "name": "World Name",
             "description": "Change the default world name",
             "env_variable": "LEVEL_NAME",
@@ -146,84 +224,6 @@
                 "max:20"
             ],
             "sort": 8
-        },
-        {
-            "name": "Server Seed",
-            "description": "Set a custom seed for the World map",
-            "env_variable": "SERVER_SEED",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "nullable",
-                "string"
-            ],
-            "sort": 9
-        },
-        {
-            "name": "Hardcore Mode",
-            "description": "Enable Hardcore Mode for the world",
-            "env_variable": "SERVER_HARDCORE",
-            "default_value": "false",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:true,false"
-            ],
-            "sort": 10
-        },
-        {
-            "name": "Query Status",
-            "description": "Set server query status enabled/disabled",
-            "env_variable": "SERVER_QUERY",
-            "default_value": "false",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:true,false"
-            ],
-            "sort": 11
-        },
-        {
-            "name": "Query Port",
-            "description": "Set the query port for the server",
-            "env_variable": "SERVER_QUERY_PORT",
-            "default_value": "25565",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "numeric"
-            ],
-            "sort": 12
-        },
-        {
-            "name": "Rcon Status",
-            "description": "Enable or disable server rcon",
-            "env_variable": "SERVER_RCON",
-            "default_value": "false",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "in:true,false"
-            ],
-            "sort": 13
-        },
-        {
-            "name": "Server Rcon Port",
-            "description": "Set the server rcon port",
-            "env_variable": "SERVER_RCON_PORT",
-            "default_value": "25575",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": [
-                "required",
-                "numeric"
-            ],
-            "sort": 14
         }
     ]
 }
