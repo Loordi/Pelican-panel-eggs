@@ -63,12 +63,6 @@ TST is installed on every reinstall:
 
 With `latest`, a new release can change the version and reset settings during any reinstall. Pin a version to control when this happens.
 
-## Legacy eggs
-
-Historical versions are kept in [legacy](legacy/) for reference. Use the universal eggs for new installations.
-
-The old root filenames [Pelican-GTNH-2.8.X-egg.json](Pelican-GTNH-2.8.X-egg.json) and [Pelican-GTNH-2.8.X-twist-space-technology-egg.json](Pelican-GTNH-2.8.X-twist-space-technology-egg.json) are compatibility copies of the new universal eggs. Their update URLs point to the universal filenames.
-
 ## More information
 
 - [GTNH server setup and update guide](https://wiki.gtnewhorizons.com/wiki/Server_Setup#Server_Update)
